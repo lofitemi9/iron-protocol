@@ -1,0 +1,937 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique @default("")
+  passwordHash    String   @default("")
+  slug            String   @unique @default("")
+  name            String   @default("Gentleman")
+  level           Int      @default(1)
+  disciplineScore Int      @default(0)
+  streak          Int      @default(0)
+  longestStreak   Int      @default(0)
+  detoxStartDate  String   @default("")
+  detoxMilestones String   @default("")
+  joinDate        DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  modules         UserModule[]
+  config          UserConfig?
+  habits          Habit[]
+  tasks           Task[]
+  workoutLogs     WorkoutLog[]
+  bodyStats       BodyStat[]
+  nutritionDays   NutritionDay[]
+  shoppingLists   ShoppingList[]
+  transactions    Transaction[]
+  subscriptions   Subscription[]
+  savingsGoals    SavingsGoal[]
+  journalEntries  JournalEntry[]
+  brainDumps      BrainDump[]
+  stickyNotes     StickyNote[]
+  urgeLogs        UrgeLog[]
+  dailyLogs       DailyLog[]
+  coachMessages   CoachMessage[]
+  routineItems    RoutineItem[]
+  founderCanvas   FounderCanvas?
+  pitchSessions   PitchSession[]
+  businessPlan    BusinessPlan?
+  businesses      Business[]
+  dailyBriefs     DailyBrief[]
+  notepadTemplates NotepadTemplate[]
+  userApiUsage     UserApiUsage[]
+}
+
+// ── Per-user module registry ─────────────────────────────────────────────────
+// Each row enables/configures one dashboard module for a user.
+// moduleKey matches the keys in lib/user-modules.ts
+model UserModule {
+  id        String   @id @default(cuid())
+  userId    String
+  moduleKey String
+  enabled   Boolean  @default(true)
+  config    Json     @default("{}")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, moduleKey])
+  @@index([userId])
+}
+
+// ── Per-user configuration (theme, AI persona, branding) ────────────────────
+model UserConfig {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  aiName             String   @default("Anima")
+  accentColor        String   @default("#C8A048")
+  businessName       String   @default("")
+  theme              Json     @default("{}")
+  role               String   @default("client")
+  voiceLimitMonthly  Int      @default(900)
+  textLimitMonthly   Int      @default(1800)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model NotepadTemplate {
+  id        String   @id @default(cuid())
+  userId    String
+  slug      String?
+  title     String
+  content   String   @default("")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, slug])
+  @@index([userId])
+}
+
+model DailyBrief {
+  id        String   @id @default(cuid())
+  userId    String
+  date      String
+  type      String
+  content   String
+
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date, type])
+}
+
+model Habit {
+  id                String   @id @default(cuid())
+  userId            String
+  name              String
+  icon              String
+  category          String
+  completedDates    String[]
+  streak            Int      @default(0)
+  targetDaysPerWeek Int      @default(7)
+  order             Int      @default(0)
+  createdAt         DateTime @default(now())
+
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Task {
+  id               String    @id @default(cuid())
+  userId           String
+  title            String
+  description      String?
+  category         String
+  priority         String    @default("medium")
+  completed        Boolean   @default(false)
+  date             String
+  type             String    @default("daily")
+  recurring        Boolean   @default(false)
+  estimatedMinutes Int?
+  completedAt      DateTime?
+  calendarEventId  String?
+  tags             String[]  @default([])
+  businessId       String?
+  goalId           String?
+  sortOrder        Int       @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business         Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  goal             Goal?     @relation(fields: [goalId], references: [id], onDelete: SetNull)
+
+  @@index([businessId])
+  @@index([goalId])
+}
+
+model WorkoutLog {
+  id        String   @id @default(cuid())
+  userId    String
+  date      String
+  name      String
+  duration  Int      @default(0)
+  notes     String?
+  mood      String   @default("good")
+  exercises Json     @default("[]")
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model BodyStat {
+  id        String   @id @default(cuid())
+  userId    String
+  date      String
+  weight    Float
+  bodyFat   Float?
+  notes     String?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model NutritionDay {
+  id        String   @id @default(cuid())
+  userId    String
+  date      String
+  calories  Int      @default(0)
+  protein   Float    @default(0)
+  carbs     Float    @default(0)
+  fat       Float    @default(0)
+  hydration Int      @default(0)
+  meals     Json     @default("[]")
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
+
+model ShoppingList {
+  id        String   @id @default(cuid())
+  userId    String
+  week      String
+  items     Json     @default("[]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, week])
+}
+
+model Transaction {
+  id             String   @id @default(cuid())
+  userId         String
+  date           String
+  amount         Float
+  description    String
+  category       String
+  type           String
+  isImpulse      Boolean  @default(false)
+  merchant       String?
+  tags           String[] @default([])
+  gmailMessageId String?  @unique
+  statementHash  String?  @unique
+  status         String   @default("confirmed")
+  createdAt      DateTime @default(now())
+
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Subscription {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  amount      Float
+  frequency   String   @default("monthly")
+  subcategory String   @default("other")
+  entryType   String   @default("expense")
+  startDate   String
+  isActive    Boolean  @default(true)
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SavingsGoal {
+  id            String   @id @default(cuid())
+  userId        String
+  name          String
+  targetAmount  Float
+  currentAmount Float    @default(0)
+  deadline      String
+  icon          String   @default("🎯")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model JournalEntry {
+  id                String   @id @default(cuid())
+  userId            String
+  date              String
+  gratitude         String[]
+  todaysFocus       String   @default("")
+  brainDump         String   @default("")
+  futureVision      String   @default("")
+  mood              Int      @default(5)
+  reflection        String   @default("")
+  wins              String[]
+  challenges        String   @default("")
+  tomorrowIntention String   @default("")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
+
+model UrgeLog {
+  id          String   @id @default(cuid())
+  userId      String
+  date        String
+  time        String
+  trigger     String
+  intensity   Int
+  actionTaken String
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model DailyLog {
+  id                 String   @id @default(cuid())
+  userId             String
+  date               String
+  mood               Int      @default(5)
+  energy             Int      @default(5)
+  sleepHours         Float    @default(0)
+  sleepQuality       Int      @default(5)
+  hydrationGlasses   Int      @default(0)
+  proteinGrams       Float    @default(0)
+  caloriesTotal      Int      @default(0)
+  focusMinutes       Int      @default(0)
+  morningRoutineDone Boolean  @default(false)
+  eveningRoutineDone Boolean  @default(false)
+  dayRating          Int      @default(5)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
+
+model CoachMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  role      String
+  content   String
+  channel   String   @default("chat") // "chat" | "voice"
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model RoutineItem {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  duration  Int      @default(5)
+  type      String
+  icon      String   @default("circle")
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model BrainDump {
+  id         String   @id @default(cuid())
+  userId     String
+  content    String
+  summary    String   @default("")
+  tags       String[]
+  businessId String?
+  createdAt  DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+}
+
+model StickyNote {
+  id        String   @id @default(cuid())
+  userId    String
+  content   String
+  color     String   @default("gold")
+  isPinned  Boolean  @default(false)
+  tags      String[] @default([])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model GoogleToken {
+  id           String   @id @default("google_token_primary")
+  // Per-user connections; legacy 'google_token_primary' row (userId null) is the owner's.
+  // Deliberately NOT @unique: adding a unique constraint makes `prisma db push` (the boot
+  // migration) demand --accept-data-loss and crash-loop the deploy. saveGoogleToken()
+  // enforces one row per user (id = google_<userId>).
+  userId       String?
+  accessToken  String
+  refreshToken String
+  expiresAt    DateTime
+  scope        String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ZoomToken {
+  id           String   @id
+  // Per-user Zoom connections. Deliberately NOT @unique on userId — same reason as
+  // GoogleToken: a unique constraint forces `prisma db push` to demand --accept-data-loss
+  // and will crash-loop the Railway deploy. exchangeZoomCode() enforces one row per user
+  // (id = zoom_<userId>) in application code.
+  userId       String?
+  accessToken  String
+  refreshToken String
+  expiresAt    DateTime
+  zoomEmail    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ApiUsage {
+  id                 String   @id @default("api_usage_primary")
+  claudeInputTokens  Int      @default(0)
+  claudeOutputTokens Int      @default(0)
+  claudeRequests     Int      @default(0)
+  groqRequests       Int      @default(0)
+  geminiRequests     Int      @default(0)
+  deepgramRequests   Int      @default(0)
+  tavilyRequests     Int      @default(0)
+  updatedAt          DateTime @updatedAt
+}
+
+model UserApiUsage {
+  id                 String   @id @default(cuid())
+  userId             String
+  month              String   // "YYYY-MM"
+  voiceSessions      Int      @default(0)
+  textMessages       Int      @default(0)
+  claudeInputTokens  Int      @default(0)
+  claudeOutputTokens Int      @default(0)
+  deepgramMinutes    Float    @default(0)
+  elevenLabsChars    Int      @default(0)
+  updatedAt          DateTime @updatedAt
+
+  @@unique([userId, month])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model FounderCanvas {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  bmc       Json     @default("{}")
+  vpc       Json     @default("{}")
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PitchSession {
+  id         String   @id @default(cuid())
+  userId     String
+  transcript String   @default("")
+  feedback   Json     @default("{}")
+  score      Int      @default(0)
+  duration   Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model BusinessPlan {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  content   String   @default("")
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Business {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String   @default("")
+  stage       String   @default("idea")
+  emoji       String   @default("🚀")
+  priority    String   @default("active")
+  conviction  Int?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user            User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  canvas          BusinessCanvas?
+  planDoc         BusinessPlanDoc?
+  pitchSessions   BusinessPitchSession[]
+  files           BusinessFile[]
+  metrics         BusinessMetrics?
+  crmContacts     CrmContact[]
+  crmDeals        CrmDeal[]
+  crmInteractions CrmInteraction[]
+  crmReminders    CrmReminder[]
+  tasks           Task[]
+  milestones      BusinessMilestone[]
+  notes           BusinessNote[]
+}
+
+model CrmContact {
+  id         String   @id @default(cuid())
+  userId     String
+  businessId String
+  name       String
+  email      String?
+  phone      String?
+  company    String?
+  role       String   @default("lead")
+  status     String   @default("active")
+  tags       String[]
+  notes      String?
+  isReferred Boolean  @default(false)
+  referredBy String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  business     Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  interactions CrmInteraction[]
+  deals        CrmDeal[]
+  reminders    CrmReminder[]
+}
+
+model CrmDeal {
+  id                String   @id @default(cuid())
+  userId            String
+  businessId        String
+  contactId         String?
+  title             String
+  value             Float?
+  stage             String   @default("prospect")
+  probability       Int?
+  expectedCloseDate String?
+  notes             String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  business  Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  contact   CrmContact? @relation(fields: [contactId], references: [id])
+  reminders CrmReminder[]
+}
+
+model CrmInteraction {
+  id         String   @id @default(cuid())
+  userId     String
+  businessId String
+  contactId  String?
+  type       String
+  subject    String?
+  content    String
+  keyPoints  String[]
+  sentiment  String?
+  date       String
+  createdAt  DateTime @default(now())
+
+  business Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  contact  CrmContact? @relation(fields: [contactId], references: [id])
+}
+
+model BusinessMetrics {
+  id            String   @id @default(cuid())
+  businessId    String   @unique
+  mrr           Float    @default(0)
+  arr           Float    @default(0)
+  cac           Float    @default(0)
+  ltv           Float    @default(0)
+  customerCount Int      @default(0)
+  churnRate     Float    @default(0)
+  interviews    Int      @default(0)
+  signups       Int      @default(0)
+  waitlist      Int      @default(0)
+  history       Json     @default("[]")
+  updatedAt     DateTime @updatedAt
+
+  business      Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}
+
+model BusinessCanvas {
+  id         String   @id @default(cuid())
+  businessId String   @unique
+  bmc        Json     @default("{}")
+  vpc        Json     @default("{}")
+  updatedAt  DateTime @updatedAt
+
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}
+
+model BusinessPlanDoc {
+  id         String   @id @default(cuid())
+  businessId String   @unique
+  content    String   @default("")
+  updatedAt  DateTime @updatedAt
+
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}
+
+model BusinessPitchSession {
+  id         String   @id @default(cuid())
+  businessId String
+  transcript String   @default("")
+  feedback   Json     @default("{}")
+  score      Int      @default(0)
+  duration   Int      @default(0)
+  pitchType  String   @default("elevator")
+  createdAt  DateTime @default(now())
+
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}
+
+model BusinessFile {
+  id         String   @id @default(cuid())
+  businessId String
+  name       String
+  fileType   String   @default("text")
+  content    String   @default("")
+  sizeBytes  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}
+
+model BusinessMilestone {
+  id         String   @id @default(cuid())
+  businessId String
+  title      String
+  done       Boolean  @default(false)
+  order      Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+}
+
+model BusinessNote {
+  id         String   @id @default(cuid())
+  businessId String
+  title      String   @default("Untitled")
+  content    String   @default("") // HTML from venture notepad
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+}
+
+model MiroToken {
+  id           String   @id @default("miro_token_primary")
+  accessToken  String
+  refreshToken String   @default("")
+  expiresAt    DateTime
+  miroUserId   String   @default("")
+  teamId       String   @default("")
+  boardId      String   @default("")
+  boardName    String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ProactiveEvent {
+  id          String    @id @default(cuid())
+  userId      String
+  type        String
+  text        String
+  payload     Json      @default("{}")
+  spokenAt    DateTime?
+  dismissedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// ── Phase 7.1 — Adaptive Memory ───────────────────────────────────────────────
+
+model MemoryFile {
+  id        String   @id @default(cuid())
+  userId    String
+  path      String
+  content   String   @default("")
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, path])
+  @@index([userId])
+}
+
+// ── Phase 7.2 — Dreaming ──────────────────────────────────────────────────────
+
+model DreamRun {
+  id           String   @id @default(cuid())
+  userId       String
+  status       String   @default("done")
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  filesUpdated Int      @default(0)
+  summary      String   @default("")
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ── Phase 7.4 — Agent Task Queue ──────────────────────────────────────────────
+
+model AgentTask {
+  id          String    @id @default(cuid())
+  userId      String
+  title       String
+  description String    @default("")
+  status      String    @default("queued")
+  result      String    @default("")
+  errorMsg    String    @default("")
+  totalCost   Float     @default(0)
+  iterations  Int       @default(0)
+  createdAt   DateTime  @default(now())
+  startedAt   DateTime?
+  completedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  steps       AgentStep[]
+
+  @@index([userId, status])
+  @@index([userId, createdAt])
+}
+
+model AgentStep {
+  id        String   @id @default(cuid())
+  taskId    String
+  iteration Int
+  tool      String
+  input     Json     @default("{}")
+  output    String   @default("")
+  tokens    Int      @default(0)
+  createdAt DateTime @default(now())
+
+  task      AgentTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+}
+
+// ── CRM Reminders ─────────────────────────────────────────────────────────────
+
+model CrmReminder {
+  id         String    @id @default(cuid())
+  userId     String
+  businessId String
+  contactId  String?
+  dealId     String?
+  title      String
+  note       String?
+  category   String    @default("normal") // 'normal' | 'post_pitch'
+  remindAt   DateTime
+  fired      Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+
+  business   Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  contact    CrmContact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  deal       CrmDeal?    @relation(fields: [dealId], references: [id], onDelete: SetNull)
+
+  @@index([userId, fired, remindAt])
+}
+
+// ── Shoks Capital ────────────────────────────────────────────────────────────
+
+model ScBroadcast {
+  id        String    @id @default(cuid())
+  userId    String
+  day       String    // 'monday' | 'friday'
+  content   String
+  weekOf    String    // ISO date string of that week's Monday (yyyy-MM-dd)
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId, day, weekOf])
+}
+
+model ScContent {
+  id            String   @id @default(cuid())
+  userId        String
+  date          String   // yyyy-MM-dd
+  type          String   // 'instagram-reel' | 'tiktok' | 'linkedin' | 'rest'
+  status        String   @default("planned") // 'planned' | 'draft' | 'published' | 'rest'
+  scriptDraft   String?
+  linkedinDraft String?
+  topic         String?
+  rules         String?  // posting rules/constraints for this piece, fed to the AI generator
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([userId, date])
+  @@index([userId, date])
+}
+
+model CrmClientTask {
+  id        String   @id @default(cuid())
+  userId    String
+  contactId String
+  title     String
+  assignee  String   @default("client")  // 'client' (their action item) | 'advisor' (advisor's commitment to them)
+  completed Boolean  @default(false)
+  dueDate   String?  // yyyy-MM-dd
+  taskId    String?  // linked Task row when assignee='advisor' (completion syncs one-way on toggle)
+  source    String   @default("manual")  // 'meeting' | 'manual'
+  createdAt DateTime @default(now())
+
+  @@index([userId, contactId])
+}
+
+model ScLedgerEntry {
+  id          String   @id @default(cuid())
+  userId      String
+  date        String   // yyyy-MM-dd
+  description String
+  amount      Float
+  type        String   // 'income' | 'expense'
+  category    String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId, date])
+}
+
+model ScIntake {
+  id                String   @id @default(cuid())
+  userId            String
+  contactId         String?
+  sections          Json     @default("{}")
+  advisorNotes      String?
+  snapshotNarrative Json?    // cached AI narrative blocks for the Client Snapshot deck
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// ── Live Watches ────────────────────────────────────────────────────────────
+
+model AnimaWatch {
+  id           String    @id @default(cuid())
+  userId       String
+  topic        String
+  searchQuery  String
+  lastSummary  String?
+  lastFiredAt  DateTime?
+  expiresAt    DateTime
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+
+  @@index([userId, active, expiresAt])
+}
+
+// ── Anima situational workflows (multi-turn FSM) ─────────────────────────────
+
+model ConversationWorkflow {
+  id         String   @id @default(cuid())
+  userId     String
+  type       String   // schedule_meeting | pitch_prep
+  status     String   @default("active") // active | completed | cancelled
+  step       String
+  data       Json     @default("{}")
+  businessId String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId, status])
+}
+
+// ── Goal Hierarchy ──────────────────────────────────────────────────────────
+// Three-layer structure above tasks:
+//   mission  (3-12 months) → goal (1-3 months) → milestone (1-4 weeks) → Task
+
+// ── Automations ──────────────────────────────────────────────────────────────
+
+model Automation {
+  id        String    @id @default(cuid())
+  userId    String
+  name      String
+  triggers  Json      // string[] of spoken phrases
+  steps     Json      // AutomationStep[]
+  enabled   Boolean   @default(true)
+  runCount  Int       @default(0)
+  lastRunAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId, enabled])
+}
+
+model Goal {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  description String?
+  horizon     String   // 'mission' | 'goal' | 'milestone'
+  status      String   @default("active") // 'active' | 'paused' | 'done' | 'dropped'
+  targetDate  String?  // yyyy-MM-dd
+  parentId    String?
+  businessId  String?
+  tags        String[] @default([])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  parent      Goal?    @relation("GoalTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Goal[]   @relation("GoalTree")
+  tasks       Task[]
+
+  @@index([userId, status, horizon])
+  @@index([parentId])
+}
+
+// ── Scheduled Pings (voice "ping me in X / at TIME / about TOPIC") ────────────
+
+model ScheduledPing {
+  id          String    @id @default(cuid())
+  userId      String
+  message     String
+  searchQuery String?
+  url         String?
+  dueAt       DateTime
+  sentAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([sentAt, dueAt])
+}

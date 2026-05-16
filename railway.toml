@@ -1,0 +1,6 @@
+[build]
+buildCommand = "npm run build"
+
+[deploy]
+startCommand = "npx prisma db push && npm start"
+restartPolicyType = "ON_FAILURE"
