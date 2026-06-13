@@ -1,0 +1,40 @@
+{
+  "name": "manifest. — iron protocol",
+  "short_name": "manifest.",
+  "description": "A personal operating system for rebuilding discipline, health, finances, and focus.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080102",
+  "theme_color": "#080102",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Anima Voice",
+      "short_name": "Anima",
+      "description": "Open Anima voice interface",
+      "url": "/",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Daily Log",
+      "short_name": "Log",
+      "description": "Open today's wellness log",
+      "url": "/",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
