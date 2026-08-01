@@ -432,6 +432,16 @@ docs/                  architecture notes and feature governance
 
 ---
 
+## License
+
+Copyright © 2026 Temiloluwa Shokunbi. Licensed under
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) — free to use,
+study, and adapt for **personal and educational purposes with attribution**;
+**commercial use is not permitted**. See [LICENSE](LICENSE) for the terms, or
+reach out for commercial licensing.
+
+---
+
 ## Notes
 
 This repository is a sanitized copy of a private, actively-deployed application.
