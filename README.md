@@ -440,6 +440,11 @@ study, and adapt for **personal and educational purposes with attribution**;
 **commercial use is not permitted**. See [LICENSE](LICENSE) for the terms, or
 reach out for commercial licensing.
 
+Read it, learn from it, build your own version — that's what it's here for. The
+license travels with the code: **derivative works, including AI-assisted ports and
+rewrites, remain subject to these terms.** Attribution means crediting
+Temiloluwa Shokunbi with a link back to this repository.
+
 ---
 
 ## Notes

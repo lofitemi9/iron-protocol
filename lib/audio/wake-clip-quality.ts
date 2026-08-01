@@ -1,4 +1,9 @@
 /**
+ * Iron Protocol — https://github.com/lofitemi9/iron-protocol
+ * Copyright (c) 2026 Temiloluwa Shokunbi. Licensed under CC BY-NC 4.0.
+ * Noncommercial use with attribution. Commercial use requires permission.
+ */
+/**
  * Reject steady-state ambient noise (AC, fan, vacuum) and sustained music before wake STT.
  * Speech has dynamic peaks with natural silence gaps; noise is flat; music is continuous.
  */

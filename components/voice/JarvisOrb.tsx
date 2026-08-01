@@ -1,3 +1,8 @@
+/**
+ * Iron Protocol — https://github.com/lofitemi9/iron-protocol
+ * Copyright (c) 2026 Temiloluwa Shokunbi. Licensed under CC BY-NC 4.0.
+ * Noncommercial use with attribution. Commercial use requires permission.
+ */
 'use client'
 
 import { useRef, useEffect, useState, useCallback } from 'react'

@@ -1,4 +1,9 @@
 /**
+ * Iron Protocol — https://github.com/lofitemi9/iron-protocol
+ * Copyright (c) 2026 Temiloluwa Shokunbi. Licensed under CC BY-NC 4.0.
+ * Noncommercial use with attribution. Commercial use requires permission.
+ */
+/**
  * Global SSE client registry — module-level map persists across requests in the same process.
  * Works reliably on Railway (single long-running Node.js process).
  *

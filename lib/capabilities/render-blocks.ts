@@ -1,3 +1,8 @@
+/**
+ * Iron Protocol — https://github.com/lofitemi9/iron-protocol
+ * Copyright (c) 2026 Temiloluwa Shokunbi. Licensed under CC BY-NC 4.0.
+ * Noncommercial use with attribution. Commercial use requires permission.
+ */
 // Closed set of generic, safe display primitives the assistant can emit.
 // Phase A: table | stat_cards | draft. (chart, form → Phase B.)
 

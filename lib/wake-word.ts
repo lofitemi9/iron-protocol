@@ -1,3 +1,8 @@
+/**
+ * Iron Protocol — https://github.com/lofitemi9/iron-protocol
+ * Copyright (c) 2026 Temiloluwa Shokunbi. Licensed under CC BY-NC 4.0.
+ * Noncommercial use with attribution. Commercial use requires permission.
+ */
 /** Shared wake-word detection helpers — used by /api/wake and WakeWordIndicator. */
 
 export const AI_PRESET_NAMES = ['Anima', 'Alfred', 'Aria', 'Atlas', 'Sage', 'Nova', 'Echo', 'Cipher'] as const
