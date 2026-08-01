@@ -136,7 +136,7 @@ in real life.
 
 <img src="docs/media/voice-demo.webp" alt="Live voice session — barge-in interruption with TTS ducking" width="100%">
 
-▶ **[Watch the full 60-second session](docs/media/voice-demo.mp4)** — one unbroken
+▶ **[Watch the full 60-second session](https://lofitemi9.github.io/iron-protocol/media/voice-demo.mp4)** — one unbroken
 live take: an evening briefing, a mid-sentence **barge-in** at 0:12 (listen for the
 volume duck before the cut), a follow-up on a venture, and a spoken workout log that
 writes to the database and confirms with an action pill. Real STT, real tool calls,
