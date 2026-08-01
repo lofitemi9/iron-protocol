@@ -38,7 +38,7 @@ a branch.
 
 ## What's in it
 
-**58 Prisma models. 70 voice tools. 29 registered modules. One deployment.**
+**58 Prisma models. 70 voice tools. 29 registered modules. 444 commits. One deployment.**
 
 | | |
 |---|---|
@@ -449,9 +449,14 @@ Temiloluwa Shokunbi with a link back to this repository.
 
 ## Notes
 
-This repository is a sanitized copy of a private, actively-deployed application.
-Credentials, client data and personal records have been removed, and seed identities
-are placeholders. The generated Prisma client is not committed — run
-`npx prisma generate` (or `npx prisma db push`) after install.
+This is a sanitized public mirror of a private repository built over **444 commits
+between 15 May and 5 July 2026**. Because the original history contains live
+credentials, a client's business data and my own personal records, it can't be
+published as-is — so the commits here group that work by feature rather than
+reproducing it commit for commit. Credentials, client data and personal records are
+removed, and all seed identities and demo data are fictional.
+
+The generated Prisma client is not committed — run `npx prisma generate` (or
+`npx prisma db push`) after install.
 
 Built by **Temiloluwa Shokunbi** — [github.com/lofitemi9](https://github.com/lofitemi9)
